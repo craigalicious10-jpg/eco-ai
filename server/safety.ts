@@ -299,3 +299,29 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c * 100) / 100;
 }
+
+export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+
+const DEPRECATED_MODELS = new Set([
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+  'gemini-pro',
+  'gemini-2.0-flash',
+  'gemini-2.0-pro',
+  'gemini-2.0-flash-thinking',
+]);
+
+/**
+ * Validates an optional AI_MODEL env override and safely falls back to gemini-4-hydrogen
+ * if the value is unset, invalid (e.g. "Open"), or deprecated.
+ */
+export function resolveSafeAIModel(rawModel?: string | null): string {
+  const cleaned = (rawModel ?? '').trim().replace(/^models\//i, '');
+  if (!cleaned) return DEFAULT_GEMINI_MODEL;
+  if (DEPRECATED_MODELS.has(cleaned.toLowerCase())) return DEFAULT_GEMINI_MODEL;
+  if (!/^gemini-[a-z0-9][a-z0-9._-]*$/i.test(cleaned)) {
+    return DEFAULT_GEMINI_MODEL;
+  }
+  return cleaned;
+}
+

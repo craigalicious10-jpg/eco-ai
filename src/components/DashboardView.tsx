@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Camera, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import type { ScanRecord, UserProfile } from '../../shared/types';
-import { apiFetch } from '../utils/api';
+import { apiFetch, resolveApiUrl } from '../utils/api';
 import { ScanResultView } from './ScanResultView';
 
 interface DashboardViewProps {
@@ -114,7 +114,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, onNavigateSc
                     >
                       {s.image_urls[0] ? (
                         <img
-                          src={s.image_urls[0]}
+                          src={resolveApiUrl(s.image_urls[0])}
                           alt={title}
                           referrerPolicy="no-referrer"
                           className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"

@@ -7,6 +7,7 @@ import {
   getConfidenceTier,
   haversineKm,
   isWithinDuplicateWindow,
+  resolveSafeAIModel,
 } from './safety';
 
 test('detectImageMimeFromBytes identifies real JPEG, PNG, WebP, HEIC and rejects spoofed files', () => {
@@ -148,4 +149,13 @@ test('calculateVerifiedPoints enforces daily caps and duplicate prevention windo
 test('haversineKm computes Nairobi to Thika distance accurately', () => {
   const km = haversineKm(-1.2921, 36.8219, -1.0332, 37.0693);
   assert.ok(km > 35 && km < 45);
+});
+
+test('resolveSafeAIModel guards against invalid or deprecated AI_MODEL values', () => {
+  assert.equal(resolveSafeAIModel(undefined), 'gemini-4-hydrogen');
+  assert.equal(resolveSafeAIModel(''), 'gemini-4-hydrogen');
+  assert.equal(resolveSafeAIModel('Open'), 'gemini-4-hydrogen');
+  assert.equal(resolveSafeAIModel('models/gemini-4-hydrogen'), 'gemini-4-hydrogen');
+  assert.equal(resolveSafeAIModel('gemini-1.5-flash'), 'gemini-4-hydrogen');
+  assert.equal(resolveSafeAIModel('gemini-4-neon'), 'gemini-4-neon');
 });

@@ -1,5 +1,15 @@
 // In-memory auth token fallback alongside HttpOnly session cookie
 let memoryToken: string | null = null;
+const API_BASE = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL || '').replace(
+  /\/+$/,
+  ''
+);
+
+export function resolveApiUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  if (!API_BASE) return url;
+  return `${API_BASE}${url.startsWith('/') ? url : `/${url}`}`;
+}
 
 export function setMemoryAuthToken(token: string | null): void {
   memoryToken = token;
@@ -15,18 +25,26 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${memoryToken}`);
   }
 
-  const resp = await fetch(url, {
+  const resp = await fetch(resolveApiUrl(url), {
     ...options,
     headers,
-    credentials: 'include',
+    credentials: API_BASE ? 'omit' : 'include',
   });
 
   const text = await resp.text();
+  const isHtmlResponse = /^\s*</.test(text);
   let data: unknown = {};
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch {
-    data = { error: text };
+  if (!isHtmlResponse) {
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { error: text };
+    }
+  } else {
+    data = {
+      error:
+        'No backend API server detected at this URL. Static hosts like GitHub Pages cannot run the Node/Gemini server unless VITE_API_BASE_URL points to your live backend.',
+    };
   }
 
   if (!resp.ok) {

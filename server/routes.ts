@@ -524,7 +524,9 @@ export function registerApiRoutes(app: Express): void {
         return;
       }
       console.error('Scan error:', err);
-      res.status(502).json({ error: 'AI waste analysis failed. Please try again.' });
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      const safeMsg = rawMsg.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted]').slice(0, 300);
+      res.status(502).json({ error: safeMsg || 'AI waste analysis failed. Please try again.' });
     }
   });
 

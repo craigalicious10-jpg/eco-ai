@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Info, Leaf, Lightbulb, MapPin, Recycle, ShieldCheck } from 'lucide-react';
 import type { ScanRecord } from '../../shared/types';
+import { resolveApiUrl } from '../utils/api';
 import { CATEGORY_META } from '../utils/waste';
 
 interface ScanResultViewProps {
@@ -24,7 +25,7 @@ export const ScanResultView: React.FC<ScanResultViewProps> = ({ scan }) => {
             {scan.image_urls.map((url, idx) => (
               <img
                 key={idx}
-                src={url}
+                src={resolveApiUrl(url)}
                 alt={`Scanned waste ${idx + 1}`}
                 referrerPolicy="no-referrer"
                 className="h-16 w-24 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"

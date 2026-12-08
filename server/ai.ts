@@ -3,7 +3,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { z } from 'zod';
 import { WASTE_CATEGORIES } from '../shared/types';
 import { db } from './db';
-import { applySafetyPostProcessing } from './safety';
+import { applySafetyPostProcessing, resolveSafeAIModel } from './safety';
 
 export class AIConfigError extends Error {
   missingEnv: string;
@@ -15,7 +15,7 @@ export class AIConfigError extends Error {
 }
 
 export function getAIModel(): string {
-  return process.env.AI_MODEL || 'gemini-4-hydrogen';
+  return resolveSafeAIModel(process.env.AI_MODEL);
 }
 
 function getGenAIClient(): GoogleGenAI {
@@ -217,22 +217,36 @@ export async function analyzeWasteImages(params: {
   const systemInstruction = buildScanSystemInstruction(params.country, params.language, fewShotHints);
 
   try {
-    const response = await ai.models.generateContent({
-      model,
-      contents: {
-        parts: [
-          ...imageParts,
-          {
-            text: `Analyze the uploaded image(s) for waste sorting, safety, preparation, and disposal guidance in ${params.country}. Return strictly valid JSON matching the schema.`,
-          },
-        ],
-      },
-      config: {
-        systemInstruction,
-        responseMimeType: 'application/json',
-        responseSchema: SCAN_RESPONSE_SCHEMA,
-      },
-    });
+    const runGenerate = () =>
+      ai.models.generateContent({
+        model,
+        contents: {
+          parts: [
+            ...imageParts,
+            {
+              text: `Analyze the uploaded image(s) for waste sorting, safety, preparation, and disposal guidance in ${params.country}. Return strictly valid JSON matching the schema.`,
+            },
+          ],
+        },
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          responseSchema: SCAN_RESPONSE_SCHEMA,
+        },
+      });
+
+    let response;
+    try {
+      response = await runGenerate();
+    } catch (transientErr) {
+      const msg = transientErr instanceof Error ? transientErr.message : String(transientErr);
+      if (/\b(500|502|503|504|unavailable|timeout|ECONNRESET|fetch failed)\b/i.test(msg)) {
+        await new Promise((r) => setTimeout(r, 700));
+        response = await runGenerate();
+      } else {
+        throw transientErr;
+      }
+    }
 
     const rawText = (response.text ?? '').trim();
     let parsedJson: unknown;
