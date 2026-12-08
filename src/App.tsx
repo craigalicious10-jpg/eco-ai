@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import type { UserProfile } from '../shared/types';
 import { DashboardView } from './components/DashboardView';
 import { Layout, type PageId } from './components/Layout';
@@ -55,27 +56,30 @@ export default function App() {
   }, []);
 
   return (
-    <Layout
-      page={page}
-      onNavigate={handleNavigate}
-      lang={lang}
-      theme={theme}
-      onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-    >
-      {page === 'scan' && (
-        <ScannerView
-          lang={lang}
-          user={user}
-          onNavigateDashboard={() => handleNavigate('dashboard')}
-        />
-      )}
+    <>
+      <Layout
+        page={page}
+        onNavigate={handleNavigate}
+        lang={lang}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+      >
+        {page === 'scan' && (
+          <ScannerView
+            lang={lang}
+            user={user}
+            onNavigateDashboard={() => handleNavigate('dashboard')}
+          />
+        )}
 
-      {page === 'dashboard' && (
-        <DashboardView
-          user={user}
-          onNavigateScan={() => handleNavigate('scan')}
-        />
-      )}
-    </Layout>
+        {page === 'dashboard' && (
+          <DashboardView
+            user={user}
+            onNavigateScan={() => handleNavigate('scan')}
+          />
+        )}
+      </Layout>
+      <Analytics />
+    </>
   );
 }
