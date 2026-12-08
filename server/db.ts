@@ -1,11 +1,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const BASE_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'ecoai') : process.cwd();
+const DATA_DIR = path.resolve(BASE_DIR, 'data');
 const DB_PATH = path.join(DATA_DIR, 'ecoai.db');
-export const STORAGE_DIR = path.resolve(process.cwd(), 'storage', 'uploads');
+export const STORAGE_DIR = path.resolve(BASE_DIR, 'storage', 'uploads');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(STORAGE_DIR, { recursive: true });

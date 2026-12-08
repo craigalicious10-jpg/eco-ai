@@ -15,17 +15,48 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, onNavigateSc
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const HISTORY_CACHE_KEY = 'ecoai_scan_history_v1';
+
+  const readCachedScans = (): ScanRecord[] => {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || '[]') as ScanRecord[];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeCachedScans = (list: ScanRecord[]) => {
+    try {
+      localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(list.slice(0, 20)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
   const loadScans = async () => {
     setLoading(true);
     setError(null);
+    const cached = readCachedScans();
     try {
       const res = await apiFetch<{ scans: ScanRecord[] }>('/api/scans');
-      setScans(res.scans);
-      if (res.scans[0] && !selectedId) {
-        setSelectedId(res.scans[0].id);
+      const byId = new Map<string, ScanRecord>();
+      for (const s of res.scans) byId.set(s.id, s);
+      for (const s of cached) {
+        if (!byId.has(s.id)) byId.set(s.id, s);
+      }
+      const merged = Array.from(byId.values()).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      setScans(merged);
+      writeCachedScans(merged);
+      if (merged[0] && !selectedId) {
+        setSelectedId(merged[0].id);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load scan history');
+      if (cached.length > 0) {
+        setScans(cached);
+        if (!selectedId) setSelectedId(cached[0].id);
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to load scan history');
+      }
     } finally {
       setLoading(false);
     }
@@ -37,9 +68,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, onNavigateSc
 
   const deleteScan = async (scanId: string) => {
     try {
-      await apiFetch(`/api/scans/${scanId}`, { method: 'DELETE' });
+      await apiFetch(`/api/scans/${scanId}`, { method: 'DELETE' }).catch(() => {});
       setScans((prev) => {
         const next = prev.filter((s) => s.id !== scanId);
+        writeCachedScans(next);
         if (selectedId === scanId) {
           setSelectedId(next[0]?.id ?? null);
         }
@@ -117,6 +149,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, onNavigateSc
                           src={resolveApiUrl(s.image_urls[0])}
                           alt={title}
                           referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
                           className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                         />
                       ) : (

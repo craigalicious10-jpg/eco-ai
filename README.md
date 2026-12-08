@@ -52,9 +52,19 @@ npm start
 
 ---
 
+## Deploying to Vercel
+
+This repository includes `vercel.json` and `/api/[...path].ts` so both the Vite frontend and Gemini AI API routes run natively on Vercel:
+
+1. Import your GitHub repository in **Vercel** (Node.js version `22.x`).
+2. Add `GEMINI_API_KEY` in **Project Settings > Environment Variables**.
+3. Deploy — Vercel automatically builds `dist/` (`npm run build`), serves SPA routes cleanly without blank white pages, and runs `/api/*` serverless functions.
+
+---
+
 ## Connecting to GitHub & GitHub Pages
 
 1. Export or push this repository to your GitHub repository (`main` or `master` branch).
 2. In your GitHub repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
 3. The included workflow (`.github/workflows/deploy-pages.yml`) automatically installs dependencies, runs `npm test` and `npm run lint`, builds `dist/` with relative asset paths (`./`), and deploys to GitHub Pages.
-4. Because GitHub Pages only hosts static files and cannot run the Node/Gemini server, set a repository variable `VITE_API_BASE_URL` in **Settings > Secrets and variables > Actions > Variables** pointing to your live Node backend if you want live AI scanning on the GitHub Pages URL.
+4. Because GitHub Pages only hosts static files and cannot run the Node/Gemini server, set `VITE_API_BASE_URL` in **Settings > Secrets and variables > Actions > Variables** pointing to your live Vercel or Node backend URL if you want live AI scanning on the GitHub Pages URL.

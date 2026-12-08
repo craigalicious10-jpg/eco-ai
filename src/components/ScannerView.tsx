@@ -182,6 +182,14 @@ export const ScannerView: React.FC<ScannerViewProps> = ({ lang, user, onNavigate
       });
       setActiveScan(res.scan);
       setPendingImages([]);
+      try {
+        const key = 'ecoai_scan_history_v1';
+        const existing = JSON.parse(localStorage.getItem(key) || '[]') as ScanRecord[];
+        const next = [res.scan, ...existing.filter((x) => x.id !== res.scan.id)].slice(0, 20);
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota issues
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Scan failed. Please try again.');
     } finally {

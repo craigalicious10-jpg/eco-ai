@@ -28,6 +28,9 @@ export const ScanResultView: React.FC<ScanResultViewProps> = ({ scan }) => {
                 src={resolveApiUrl(url)}
                 alt={`Scanned waste ${idx + 1}`}
                 referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
                 className="h-16 w-24 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
               />
             ))}

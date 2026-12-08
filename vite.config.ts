@@ -6,8 +6,10 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const base = process.env.VITE_BASE_PATH || '/';
+  const assetPrefix = base.endsWith('/') ? base : `${base}/`;
   return {
-    base: process.env.VITE_BASE_PATH || './',
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -15,30 +17,30 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'robots.txt', 'sitemap.xml'],
         manifest: {
-          id: './',
+          id: assetPrefix,
           name: 'ECO AI — Waste Scanner',
           short_name: 'ECO AI',
           description: 'A Cleaner Planet Starts With One Scan. AI-powered waste identification, safe disposal guidance, and environmental protection tips.',
           theme_color: '#064E3B',
           background_color: '#F8FAFC',
           display: 'standalone',
-          start_url: './',
-          scope: './',
+          start_url: assetPrefix,
+          scope: assetPrefix,
           icons: [
             {
-              src: './pwa-192x192.png',
+              src: `${assetPrefix}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: './pwa-512x512.png',
+              src: `${assetPrefix}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: './pwa-maskable-512x512.png',
+              src: `${assetPrefix}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -46,9 +48,10 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallback: 'index.html',
+          navigateFallback: base === './' ? 'index.html' : '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
             {
