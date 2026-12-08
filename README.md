@@ -1,59 +1,60 @@
-# ECO AI — Smart Waste Management & Recycling Guide
+# ECO AI — Waste Scanner
 
 > **Tagline:** "A Cleaner Planet Starts With One Scan."
 
-ECO AI is an installable Progressive Web App (PWA) for identifying waste, learning safe preparation and disposal rules (tailored to Kenya's Sustainable Waste Management Act, 2022 and expandable to other African countries), locating real recycling centres via OpenStreetMap Overpass, reporting pollution hotspots, and tracking verified environmental impact.
+ECO AI is a simple, mobile-friendly Progressive Web App (PWA) for identifying waste from a photo with no sign-in required. Upload or snap a photo to see:
+
+1. **Type of waste & explanation** — What the item is, what material it is made from, and whether it can be recycled or composted.
+2. **Where to dispose of it** — Plain disposal steps and safety alerts for hazardous items such as batteries, electronics, chemicals, and medical waste.
+3. **Environmental impact & protection** — How the waste affects nature and practical steps to protect the environment.
+4. **Interesting fact** — One memorable fact about the material.
+
+Your previous scans are saved in the **Dashboard** scan history.
 
 ---
 
-## Architecture Notes
+## Architecture
 
-Because this project runs in a Vite + Express (`server.ts`) full-stack runtime with Node 22:
-- **Frontend:** React 19 + TypeScript + Tailwind CSS v4 + Recharts + Leaflet + `vite-plugin-pwa`
-- **Backend:** Express (`server.ts`) with Node 22 built-in SQLite (`node:sqlite` in `data/ecoai.db`), private disk storage (`storage/uploads/`), `scrypt` password hashing, HttpOnly + CSRF-protected sessions, and signed short-lived private file URLs.
-- **Vision & Assistant AI:** Server-side `@google/genai` (`gemini-4-hydrogen` or `AI_MODEL` override) with strict JSON schema + Zod validation + automatic repair retry + code-enforced hazardous safety overrides.
+- **Frontend:** React 19 + TypeScript + Tailwind CSS v4 + `vite-plugin-pwa`
+- **Backend:** Express (`server.ts`) with Node 22 built-in SQLite (`node:sqlite` in `data/ecoai.db`) and private disk storage (`storage/uploads/`)
+- **Vision AI:** Server-side `@google/genai` (`gemini-4-hydrogen` by default) with strict JSON schema validation and code-enforced hazardous safety overrides (`server/safety.ts`)
 
 ---
 
-## Required Environment Variables
+## Environment Variables
 
 Configure these in **Settings > Secrets** (or `.env` for local runs):
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | **Yes (for AI features)** | Server-side Google Gemini API key for Vision waste scanning, reuse ideas, chat assistant, and report photo moderation. |
+| `GEMINI_API_KEY` | **Yes (for AI scans)** | Server-side Google Gemini API key for waste photo analysis. |
 | `AI_MODEL` | Optional | Defaults to `gemini-4-hydrogen`. |
-| `SESSION_SECRET` | Optional | Secret for signing private file URLs (ephemeral random fallback generated per boot if unset). |
-| `ADMIN_PASSCODE` | Optional | Server-side passcode to unlock `/admin`. If unset, the first user visiting `/admin` can claim super-admin access via a one-time setup form. |
-| `GOOGLE_PLACES_KEY` | Optional | Optional Google Places API key to supplement live OpenStreetMap Overpass facility search. |
+| `SESSION_SECRET` | Optional | Secret for signing session tokens and private image URLs. |
+| `APP_URL` | Optional | Public origin URL (e.g., `https://ecoai.ai.studio`). |
+| `VITE_API_BASE_URL` | Optional | Backend base URL when hosting the static frontend separately on GitHub Pages. |
 
 ---
 
-## Setup & Running Locally
+## Running Locally
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Run unit tests (safety overrides, magic-byte validation, confidence tiers, point caps, image quality):
-   ```bash
-   npm test
-   ```
-3. Start the full-stack server (port 3000):
-   ```bash
-   npm run dev
-   ```
-4. Production build & start:
-   ```bash
-   npm run build
-   npm start
-   ```
+```bash
+npm install
+npm test
+npm run dev
+```
 
-The SQLite database (`data/ecoai.db`) and private upload folder (`storage/uploads/`) initialize automatically on server startup, seeding Environmental Academy bilingual lessons, achievements, challenges, and a sample community member account (`demo@ecoai.ke` / `EcoDemo2026!`).
+For production builds:
+
+```bash
+npm run build
+npm start
+```
 
 ---
 
-## Verification Checklist & Known Limitations
+## Connecting to GitHub & GitHub Pages
 
-- **Working End-to-End:** Account sign-up/login/reset/sessions, client-side image resize & EXIF stripping, magic-byte upload validation, duplicate-image caching, code-enforced safety overrides for batteries/e-waste/medical/hazardous items, saved disposal guides, reuse idea generation, streaming AI assistant, Leaflet + Overpass live OSM recycling centre search, pollution reporting, bilingual EN/SW UI, light/dark mode, Eco Score daily caps & leaderboard opt-out, PWA manifest/service worker, and `/admin` console.
-- **External Dependencies:** Live AI scanning, AI reuse ideas, and AI assistant streaming require `GEMINI_API_KEY` to be configured at runtime; when unset, API routes return an explicit `503` message naming `GEMINI_API_KEY` rather than returning simulated outputs. Live OpenStreetMap Overpass queries depend on outbound access to `overpass-api.de`.
+1. Export or push this repository to your GitHub repository (`main` or `master` branch).
+2. In your GitHub repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+3. The included workflow (`.github/workflows/deploy-pages.yml`) automatically installs dependencies, runs `npm test` and `npm run lint`, builds `dist/` with relative asset paths (`./`), and deploys to GitHub Pages.
+4. Because GitHub Pages only hosts static files and cannot run the Node/Gemini server, set a repository variable `VITE_API_BASE_URL` in **Settings > Secrets and variables > Actions > Variables** pointing to your live Node backend if you want live AI scanning on the GitHub Pages URL.
