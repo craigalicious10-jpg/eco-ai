@@ -1,0 +1,6 @@
+{
+  "name": "ECO AI",
+  "description": "Simple AI waste scanner showing waste type, safe disposal guidance, environmental impact, protection tips, and interesting facts.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
